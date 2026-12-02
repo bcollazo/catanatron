@@ -45,7 +45,12 @@ def execute_deterministic(game, action):
 
 def execute_spectrum(game: Game, action: Action):
     """Returns [(game_copy, proba), ...] tuples for result of given action.
-    Result probas should add up to 1. Does not modify self"""
+    Result probas should add up to 1. Does not modify self.
+
+    Each outcome is passed to the engine as an action record, so the branch
+    really is that outcome: the engine ignores an outcome put in the action
+    itself, and would otherwise draw the real next dev card or roll fresh
+    dice."""
     if action.action_type in DETERMINISTIC_ACTIONS:
         return execute_deterministic(game, action)
     elif action.action_type == ActionType.BUY_DEVELOPMENT_CARD:
@@ -63,7 +68,16 @@ def execute_spectrum(game: Game, action: Action):
             option_action = Action(action.color, action.action_type, card)
             option_game = game.copy()
             try:
-                option_game.execute(option_action, validate_action=False)
+                deck = option_game.state.development_listdeck
+                if card not in deck:
+                    # From our seat the card could still be in the deck
+                    # (it is in an opponent's hidden hand): imagine it is.
+                    deck[-1] = card
+                option_game.execute(
+                    option_action,
+                    validate_action=False,
+                    action_record=ActionRecord(action=option_action, result=card),
+                )
             except Exception:
                 # ignore exceptions, since player might imagine impossible outcomes.
                 # ignoring means the value function of this node will be flattened,
@@ -78,7 +92,11 @@ def execute_spectrum(game: Game, action: Action):
 
             option_action = Action(action.color, action.action_type, outcome)
             option_game = game.copy()
-            option_game.execute(option_action, validate_action=False)
+            option_game.execute(
+                option_action,
+                validate_action=False,
+                action_record=ActionRecord(action=option_action, result=outcome),
+            )
             results.append((option_game, number_probability(roll)))
         return results
     elif action.action_type == ActionType.MOVE_ROBBER:
