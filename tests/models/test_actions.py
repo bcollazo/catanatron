@@ -48,9 +48,13 @@ def test_year_of_plenty_possible_actions_full_resource_bank():
 
 
 def test_year_of_plenty_possible_actions_not_enough_cards():
-    bank_resource_freqdeck = [0, 0, 0, 0, 2]
-    actions = year_of_plenty_possibilities(Color.RED, bank_resource_freqdeck)
-    assert len(actions) == 2  # one ORE, or 2 OREs.
+    # When 2 cards exist in the bank, only 2-card draws are allowed.
+    actions = year_of_plenty_possibilities(Color.RED, [0, 0, 0, 0, 2])
+    assert actions == [Action(Color.RED, ActionType.PLAY_YEAR_OF_PLENTY, ("ORE", "ORE"))]
+
+    # A 1-card draw is only allowed when the entire bank has just 1 card left.
+    actions = year_of_plenty_possibilities(Color.RED, [0, 0, 0, 0, 1])
+    assert actions == [Action(Color.RED, ActionType.PLAY_YEAR_OF_PLENTY, ("ORE",))]
 
 
 def test_monopoly_possible_actions():

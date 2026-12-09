@@ -377,6 +377,7 @@ def apply_play_knight_card(state: State, action: Action):
     play_dev_card(state, action.color, "KNIGHT")
 
     # state.current_player_index stays the same
+    state.is_moving_knight = True
     state.current_prompt = ActionPrompt.MOVE_ROBBER
     return ActionRecord(action=action, result=None)
 
