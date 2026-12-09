@@ -341,18 +341,29 @@ def test_the_card_an_opponent_drew_is_not_in_the_history():
 
 def test_what_the_robber_stole_is_hidden_but_where_it_went_is_not():
     game, _ = played_game(ticks=400)
-    _, view, _, _ = seats(game)
+    doc, view, _, _ = seats(game)
     moves = [
-        (action, result)
-        for action, result in view["action_records"]
+        (action, result, orig_result)
+        for (action, result), (_, orig_result) in zip(
+            view["action_records"], doc["action_records"]
+        )
         if action[1] == "MOVE_ROBBER" and action[0] != Color.RED.value
     ]
     assert moves, "the fixture should have moved the robber"
-    for action, result in moves:
+    for action, result, orig_result in moves:
         coordinate, victim = action[2]
         assert isinstance(coordinate, list), "the tile is public"
         assert victim is None or isinstance(victim, str), "who was robbed is public"
-        assert result is None, "which resource is not"
+        if victim == Color.RED.value:
+            assert result == orig_result, "the victim knows what was stolen from them"
+        else:
+            assert result is None, "third-party steals stay hidden"
+
+
+def test_perspective_hides_dev_deck_composition():
+    game, _ = played_game(ticks=200)
+    doc, view, _, _ = seats(game)
+    assert view["development_listdeck"] == {"UNKNOWN": len(doc["development_listdeck"])}
 
 
 def test_a_spectator_still_sees_everything():
