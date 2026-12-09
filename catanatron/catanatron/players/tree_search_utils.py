@@ -93,7 +93,10 @@ def execute_spectrum(game: Game, action: Action):
             # Nothing to steal
             return execute_deterministic(game, action)
 
-        for card in RESOURCES:
+        for i, card in enumerate(RESOURCES):
+            count = opponent_hand[i]
+            if count == 0:
+                continue
             option_action = Action(
                 action.color,
                 action.action_type,
@@ -101,18 +104,12 @@ def execute_spectrum(game: Game, action: Action):
             )
             option_action_record = ActionRecord(action=option_action, result=card)
             option_game = game.copy()
-            try:
-                option_game.execute(
-                    option_action,
-                    validate_action=False,
-                    action_record=option_action_record,
-                )
-            except Exception:
-                # ignore exceptions, since player might imagine impossible outcomes.
-                # ignoring means the value function of this node will be flattened,
-                # to the one before.
-                pass
-            results.append((option_game, 1 / 5.0))
+            option_game.execute(
+                option_action,
+                validate_action=False,
+                action_record=option_action_record,
+            )
+            results.append((option_game, count / opponent_hand_size))
         return results
     else:
         raise RuntimeError("Unknown ActionType " + str(action.action_type))
