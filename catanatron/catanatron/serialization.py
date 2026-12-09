@@ -377,6 +377,10 @@ def client_view(doc, perspective=None):
         raise ValueError(f"{color!r} is not seated in this game: {doc['colors']}")
     seat = doc["colors"].index(color)
 
+    # Opponents' unplayed dev cards were already popped from development_listdeck,
+    # so exposing its per-card breakdown would let a player deduce what opponents drew.
+    view["development_listdeck"] = {"UNKNOWN": len(doc["development_listdeck"])}
+
     state = dict(doc["player_state"])
     for index in range(len(doc["colors"])):
         if index == seat:
@@ -394,10 +398,23 @@ def client_view(doc, perspective=None):
         state.pop(prefix + "ACTUAL_VICTORY_POINTS")
     view["player_state"] = state
 
+    def _is_hidden_from_seat(action):
+        if action[0] == color or action[1] not in SECRET_RESULT:
+            return False
+        # The victim of a robber steal knows which card was taken from them.
+        if (
+            action[1] == "MOVE_ROBBER"
+            and isinstance(action[2], list)
+            and len(action[2]) == 2
+            and action[2][1] == color
+        ):
+            return False
+        return True
+
     view["action_records"] = [
         (
             [[a[0], a[1], None if a[1] in SECRET_VALUE else a[2]], None]
-            if a[0] != color and a[1] in SECRET_RESULT
+            if _is_hidden_from_seat(a)
             else [a, result]
         )
         for a, result in doc["action_records"]
