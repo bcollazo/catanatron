@@ -31,9 +31,9 @@ from catanatron.models.enums import (
 )
 from catanatron.state import State
 from catanatron.state_functions import (
-    get_actual_victory_points,
     get_player_buildings,
     get_player_freqdeck,
+    get_visible_victory_points,
     player_can_afford_dev_card,
     player_can_play_dev,
     player_has_rolled,
@@ -130,11 +130,12 @@ def year_of_plenty_possibilities(color, freqdeck: List[int]) -> List[Action]:
             to_draw = freqdeck_from_listdeck([first_card, second_card])
             if freqdeck_contains(freqdeck, to_draw):
                 options.add((first_card, second_card))
-            else:  # try allowing player select 1 card only.
-                if freqdeck_can_draw(freqdeck, 1, first_card):
-                    options.add((first_card,))
-                if freqdeck_can_draw(freqdeck, 1, second_card):
-                    options.add((second_card,))
+
+    # Only allow a 1-card draw when the bank has no 2-card draw left at all.
+    if not options:
+        for card in RESOURCES:
+            if freqdeck_can_draw(freqdeck, 1, card):
+                options.add((card,))
 
     return list(
         map(
@@ -261,7 +262,7 @@ def _robber_action_blocks_low_vp_enemy(state, color, action) -> bool:
         if color == candidate_color:
             continue
 
-        if get_actual_victory_points(state, candidate_color) < 3:
+        if get_visible_victory_points(state, candidate_color) < 3:
             return True
 
     return False
