@@ -1,14 +1,11 @@
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any, Literal, Optional
 
 from catanatron.game import Game
 from catanatron.models.player import Player
 from catanatron.players.tree_search_utils import expand_spectrum, list_prunned_actions
-from catanatron.players.value import (
-    DEFAULT_WEIGHTS,
-    get_value_fn,
-)
+from catanatron.players.value import get_value_fn
 
 ALPHABETA_DEFAULT_DEPTH = 2
 MAX_SEARCH_TIME_SECS = 20
@@ -34,8 +31,8 @@ class AlphaBetaPlayer(Player):
         prunning: bool = False
         epsilon: Optional[float] = None
         #: Non-scalar: programmatic use only, not settable from CLI/web.
-        #: A factory, so the module-level default is never mutated in place.
-        weights: dict = field(default_factory=lambda: dict(DEFAULT_WEIGHTS))
+        #: None means the default weights of the chosen value_fn.
+        weights: Optional[dict] = None
 
     #: Set by subclasses/experiments that override value_function().
     use_value_function = None
