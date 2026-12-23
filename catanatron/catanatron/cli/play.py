@@ -191,8 +191,8 @@ def simulate(
     Examples:\n\n
         catanatron-play --players R,R,R,R --num 1000\n
         catanatron-play --players W,W,R,R --num 50000 --output data/ --output-format csv\n
-        catanatron-play --players VP,F --num 10 --output data/ --ouput-format json\n
-        catanatron-play --players W,F,AB:3 --num 1 --ouput-format csv --db --quiet\n
+        catanatron-play --players VP,F --num 10 --output data/ --output-format json\n
+        catanatron-play --players W,F,AB:3 --num 1 --output data/ --output-format csv --db --quiet\n
         catanatron-play --bot ./mybot.py --players R,R,R,MyBot --num 10
     """
     for declaration in bots:
