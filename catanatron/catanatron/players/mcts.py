@@ -69,7 +69,7 @@ class StateNode:
             # playout
             result = tmp.playout()
         else:
-            result = self.game.winning_color()
+            result = tmp.game.winning_color()
 
         # backpropagate
         tmp.backpropagate(result == self.color)
