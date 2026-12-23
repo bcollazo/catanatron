@@ -84,3 +84,19 @@ def test_child_node_initial_properties():
     assert (
         child_node.children == []
     ), "Initial children for child node should be an empty list"
+
+
+def test_winning_terminal_nodes_are_counted_as_wins():
+    """
+    A simulation that ends in a finished game must score that game's winner.
+    """
+    # With 1 VP to win, whatever the first player does ends the game in a win.
+    players = [RandomPlayer(Color.RED), RandomPlayer(Color.BLUE)]
+    game = Game(players, vps_to_win=1)
+    root = StateNode(game.state.current_color(), game, parent=None)
+
+    for _ in range(10):
+        root.run_simulation()
+
+    assert root.visits == 10
+    assert root.wins == 10
