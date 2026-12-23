@@ -13,6 +13,7 @@ and carries on, having said so once.
 from dataclasses import dataclass
 import json
 import logging
+import os
 import queue
 import random
 import shlex
@@ -112,7 +113,7 @@ class StdioPlayer(Player):
         try:
             self._process.stdin.write(json.dumps(message) + "\n")
             self._process.stdin.flush()
-        except (BrokenPipeError, ValueError) as error:
+        except (OSError, ValueError) as error:  # Windows: not a BrokenPipeError
             raise ProtocolError(f"bot stopped listening: {error}")
 
     def _receive(self, timeout_ms):
@@ -220,13 +221,26 @@ class StdioPlayer(Player):
             self.close()
 
 
+def split_command(command, windows=os.name == "nt"):
+    """Split a command line into argv, like ``shlex.split``.
+
+    On Windows a backslash separates folders, so it must not be an escape.
+    """
+    lexer = shlex.shlex(command, posix=True)
+    lexer.whitespace_split = True
+    lexer.commenters = ""
+    if windows:
+        lexer.escape = ""
+    return list(lexer)
+
+
 def build_stdio_player_class(name, command):
     """Make a StdioPlayer subclass bound to one command.
 
     The command is a class attribute rather than a Param so that it is not
     settable through the web API's published parameter schema.
     """
-    argv = shlex.split(command) if isinstance(command, str) else list(command)
+    argv = split_command(command) if isinstance(command, str) else list(command)
     if not argv:
         raise ProtocolError("empty exec command")
     return type(name, (StdioPlayer,), {"COMMAND": argv, "__doc__": f"Runs {argv[0]}."})
