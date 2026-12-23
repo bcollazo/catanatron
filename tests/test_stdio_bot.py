@@ -7,6 +7,7 @@ subprocess, the protocol and the failure handling are all exercised together.
 import random
 import sys
 import textwrap
+from unittest.mock import Mock
 
 import pytest
 
@@ -19,7 +20,7 @@ from catanatron.protocol import (
     parse_decide_reply,
     parse_hello_reply,
 )
-from catanatron.players.stdio import build_stdio_player_class
+from catanatron.players.stdio import build_stdio_player_class, split_command
 from catanatron.registry import PlayerRegistry, SpecError, describe
 from catanatron.serialization import action_to_json
 
@@ -101,6 +102,21 @@ def bot_class(tmp_path):
     return make
 
 
+def test_split_command_keeps_windows_paths():
+    command = r'"C:\Program Files\Python\python.exe" C:\bots\mybot.py --name "my bot"'
+    assert split_command(command, windows=True) == [
+        r"C:\Program Files\Python\python.exe",
+        r"C:\bots\mybot.py",
+        "--name",
+        "my bot",
+    ]
+
+
+def test_split_command_keeps_posix_escapes():
+    command = r"./my\ bot --name 'my bot'"
+    assert split_command(command, windows=False) == ["./my bot", "--name", "my bot"]
+
+
 def play(bot, seed=4, ticks=None):
     random.seed(seed)
     game = Game([bot, RandomPlayer(Color.BLUE)])
@@ -152,6 +168,15 @@ def test_a_broken_bot_is_dropped_after_repeated_failures(bot_class, which):
     game.play()
     assert bot._given_up is True
     assert bot._process is None
+
+
+def test_a_bot_that_stopped_listening_does_not_end_the_run():
+    """Windows reports a closed pipe as OSError(EINVAL), not BrokenPipeError."""
+    bot = build_stdio_player_class("DEAD", "unused")(Color.RED)
+    bot._process = Mock()
+    bot._process.stdin.write.side_effect = OSError(22, "Invalid argument")
+    play(bot)
+    assert bot._given_up is True
 
 
 def build_params_timeout(ms):
