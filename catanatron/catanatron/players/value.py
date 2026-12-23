@@ -1,3 +1,4 @@
+import functools
 from dataclasses import dataclass
 from typing import Literal, Optional
 
@@ -9,8 +10,9 @@ from catanatron.state_functions import (
     player_num_dev_cards,
     player_num_resource_cards,
 )
+from catanatron.models.map import number_probability
 from catanatron.models.player import Player
-from catanatron.models.enums import RESOURCES, SETTLEMENT, CITY
+from catanatron.models.enums import RESOURCES, SETTLEMENT, CITY, SHEEP
 from catanatron.features import (
     build_production_features,
     reachability_features,
@@ -18,6 +20,9 @@ from catanatron.features import (
 )
 
 TRANSLATE_VARIETY = 4  # i.e. each new resource is like 4 production points
+
+# Used for the initial placements only, on top of how scarce a resource is.
+INITIAL_SHEEP_WEIGHT = 0.75
 
 DEFAULT_WEIGHTS = {
     # Where to place. Note winning is best at all costs
@@ -61,6 +66,10 @@ def base_fn(params=DEFAULT_WEIGHTS):
         production_features = build_production_features(True)
         our_production_sample = production_features(game, p0_color)
         enemy_production_sample = production_features(game, p0_color)
+        if game.state.is_initial_build_phase:
+            weights = initial_resource_weights(game.state.board.map)
+            for resource, weight in weights.items():
+                our_production_sample[f"EFFECTIVE_P0_{resource}_PRODUCTION"] *= weight
         production = value_production(our_production_sample, "P0")
         enemy_production = value_production(enemy_production_sample, "P1", False)
 
@@ -121,6 +130,26 @@ def base_fn(params=DEFAULT_WEIGHTS):
         )
 
     return fn
+
+
+@functools.lru_cache(maxsize=1000)
+def initial_resource_weights(catan_map):
+    """How much a point of production is worth when choosing initial settlements.
+
+    A resource is worth more the less of it the board produces, and sheep less.
+    """
+    board_production = dict.fromkeys(RESOURCES, 0)
+    for tile in catan_map.land_tiles.values():
+        if tile.resource is not None:
+            board_production[tile.resource] += number_probability(tile.number)
+    average = sum(board_production.values()) / len(RESOURCES)
+
+    weights = {
+        resource: (average / production) ** 0.5 if production else 1
+        for resource, production in board_production.items()
+    }
+    weights[SHEEP] *= INITIAL_SHEEP_WEIGHT
+    return weights
 
 
 def value_production(sample, player_name="P0", include_variety=True):
