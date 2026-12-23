@@ -1,6 +1,6 @@
 import os
 from dataclasses import dataclass
-from typing import Literal, Union
+from typing import Literal, Optional, Union
 
 import click
 from rich.console import Console
@@ -142,9 +142,9 @@ class CustomTimeRemainingColumn(TimeRemainingColumn):
 )
 @click.option(
     "--config-number-placement",
-    default="official_spiral",
+    default=None,
     type=click.Choice(["official_spiral", "random"], case_sensitive=False),
-    help="Sets how number tokens are placed on random boards.",
+    help="Sets how number tokens are placed on random boards. Defaults to official_spiral.",
 )
 @click.option(
     "--config-friendly-robber",
@@ -259,10 +259,14 @@ class GameConfigOptions:
     discard_limit: int = 7
     vps_to_win: int = 10
     map_type: Literal["BASE", "TOURNAMENT", "MINI"] = "BASE"
-    number_placement: NumberPlacement = "official_spiral"
+    number_placement: Optional[NumberPlacement] = None
     friendly_robber: bool = False
 
     def __post_init__(self):
+        if self.number_placement is None:
+            # TOURNAMENT has fixed numbers, so there the value has no effect.
+            default = "random" if self.map_type == "TOURNAMENT" else "official_spiral"
+            object.__setattr__(self, "number_placement", default)
         if self.number_placement == "official_spiral" and self.map_type == "TOURNAMENT":
             raise ValueError(
                 "official_spiral number placement is only supported for base or mini maps"

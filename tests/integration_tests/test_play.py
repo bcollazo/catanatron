@@ -55,6 +55,15 @@ def test_play_with_friendly_robber():
     assert "Game Summary" in result.output
 
 
+def test_play_tournament_map():
+    runner = CliRunner()
+    result = runner.invoke(
+        simulate, ["--num=1", "--players=R,R", "--config-map=TOURNAMENT"]
+    )
+    assert result.exit_code == 0
+    assert "Game Summary" in result.output
+
+
 def test_play_rejects_official_spiral_for_tournament():
     runner = CliRunner()
     result = runner.invoke(
