@@ -210,6 +210,17 @@ def test_sequence():
     apply_action(state, Action(p0_color, ActionType.BUILD_SETTLEMENT, 0))
 
 
+def test_moving_the_robber_clears_is_moving_knight():
+    state = State([SimplePlayer(Color.RED), SimplePlayer(Color.BLUE)])
+    state.is_moving_knight = True
+    state.current_prompt = ActionPrompt.MOVE_ROBBER
+
+    action = Action(state.current_color(), ActionType.MOVE_ROBBER, ((2, 0, -2), None))
+    apply_action(state, action)
+
+    assert not state.is_moving_knight
+
+
 def test_discard_sequence_tracks_original_hand_size():
     players = [SimplePlayer(Color.RED), SimplePlayer(Color.BLUE)]
     state = State(players)
