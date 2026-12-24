@@ -190,7 +190,7 @@ def get_value_fn(name, params, value_function=None):
     if value_function is not None:
         return value_function
     elif name == "base_fn":
-        return base_fn(DEFAULT_WEIGHTS)
+        return base_fn(params or DEFAULT_WEIGHTS)
     elif name == "contender_fn":
         return contender_fn(params)
     else:
