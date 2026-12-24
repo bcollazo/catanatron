@@ -164,14 +164,17 @@ def list_prunned_actions(game: Game):
 
 def prune_robber_actions(current_color, game, actions):
     """Eliminate all but the most impactful tile"""
-    enemy_color = next(filter(lambda c: c != current_color, game.state.colors))
+    # Same opponent as "P1" in the production features used by impact() below.
+    colors = game.state.colors
+    enemy_color = colors[(colors.index(current_color) + 1) % len(colors)]
     enemy_owned_tiles = set()
     for node_id in get_player_buildings(game.state, enemy_color, SETTLEMENT):
         enemy_owned_tiles.update(game.state.board.map.adjacent_tiles[node_id])
     for node_id in get_player_buildings(game.state, enemy_color, CITY):
         enemy_owned_tiles.update(game.state.board.map.adjacent_tiles[node_id])
 
-    robber_moves = set(
+    # A list, so that max() breaks ties by action order and not by hash order.
+    robber_moves = list(
         filter(
             lambda a: a.action_type == ActionType.MOVE_ROBBER
             and game.state.board.map.tiles[a.value[0]] in enemy_owned_tiles,
@@ -193,7 +196,7 @@ def prune_robber_actions(current_color, game, actions):
         production = value_production(our_production_sample, "P0")
         enemy_production = value_production(enemy_production_sample, "P1")
 
-        return enemy_production - production
+        return production - enemy_production
 
     most_impactful_robber_action = max(
         robber_moves, key=impact
