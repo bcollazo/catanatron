@@ -53,33 +53,33 @@ class VpDistributionAccumulator(GameAccumulator):
 
     def get_avg_cities(self, color=None):
         if color is None:
-            return sum(self.cities.values()) / self.num_games
+            return sum(self.cities.values()) / max(self.num_games, 1)
         else:
-            return self.cities[color] / self.num_games
+            return self.cities[color] / max(self.num_games, 1)
 
     def get_avg_settlements(self, color=None):
         if color is None:
-            return sum(self.settlements.values()) / self.num_games
+            return sum(self.settlements.values()) / max(self.num_games, 1)
         else:
-            return self.settlements[color] / self.num_games
+            return self.settlements[color] / max(self.num_games, 1)
 
     def get_avg_longest(self, color=None):
         if color is None:
-            return sum(self.longest.values()) / self.num_games
+            return sum(self.longest.values()) / max(self.num_games, 1)
         else:
-            return self.longest[color] / self.num_games
+            return self.longest[color] / max(self.num_games, 1)
 
     def get_avg_largest(self, color=None):
         if color is None:
-            return sum(self.largest.values()) / self.num_games
+            return sum(self.largest.values()) / max(self.num_games, 1)
         else:
-            return self.largest[color] / self.num_games
+            return self.largest[color] / max(self.num_games, 1)
 
     def get_avg_devvps(self, color=None):
         if color is None:
-            return sum(self.devvps.values()) / self.num_games
+            return sum(self.devvps.values()) / max(self.num_games, 1)
         else:
-            return self.devvps[color] / self.num_games
+            return self.devvps[color] / max(self.num_games, 1)
 
 
 class StatisticsAccumulator(GameAccumulator):
@@ -111,13 +111,13 @@ class StatisticsAccumulator(GameAccumulator):
             self.results_by_player[color].append(points)
 
     def get_avg_ticks(self):
-        return sum(self.ticks) / len(self.ticks)
+        return sum(self.ticks) / max(len(self.ticks), 1)
 
     def get_avg_turns(self):
-        return sum(self.turns) / len(self.turns)
+        return sum(self.turns) / max(len(self.turns), 1)
 
     def get_avg_duration(self):
-        return sum(self.durations) / len(self.durations)
+        return sum(self.durations) / max(len(self.durations), 1)
 
 
 class JsonDataAccumulator(GameAccumulator):

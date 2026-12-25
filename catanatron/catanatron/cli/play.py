@@ -475,7 +475,7 @@ def play_batch(
     table.add_column("AVG DEV VP", justify="right")
     for player in players:
         vps = statistics_accumulator.results_by_player[player.color]
-        avg_vps = sum(vps) / len(vps)
+        avg_vps = sum(vps) / max(len(vps), 1)  # no game may have a winner
         avg_settlements = vp_accumulator.get_avg_settlements(player.color)
         avg_cities = vp_accumulator.get_avg_cities(player.color)
         avg_largest = vp_accumulator.get_avg_largest(player.color)
