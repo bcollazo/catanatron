@@ -31,7 +31,7 @@ DEFAULT_WEIGHTS = {
     "buildable_nodes": 1e3,
     "longest_road": 10,
     # Hand, when to hold and when to use.
-    "hand_synergy": 1e2,
+    "hand_synergy": 30,
     "hand_resources": 1,
     "discard_penalty": -5,
     "hand_devs": 10,
