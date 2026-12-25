@@ -41,6 +41,14 @@ def test_play_with_random_number_placement():
     assert "Game Summary" in result.output
 
 
+def test_play_when_no_game_has_a_winner(monkeypatch):
+    monkeypatch.setattr("catanatron.game.TURNS_LIMIT", 10)
+    runner = CliRunner()
+    result = runner.invoke(simulate, ["--num=2", "--players=R,R"])
+    assert result.exit_code == 0
+    assert "Game Summary" in result.output
+
+
 def test_play_with_friendly_robber():
     runner = CliRunner()
     result = runner.invoke(
