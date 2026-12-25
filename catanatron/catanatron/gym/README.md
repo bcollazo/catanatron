@@ -13,7 +13,7 @@ import random
 import gymnasium
 import catanatron.gym
 
-env = gymnasium.make('catanatron.gym/Catanatron-v0')
+env = gymnasium.make('catanatron/Catanatron-v0')
 observation, info = env.reset()
 for _ in range(1000):
   # your agent here (this takes random actions)
@@ -74,7 +74,7 @@ from catanatron.players.weighted_random import WeightedRandomPlayer
 import catanatron.gym
 
 
-def my_reward_function(game, p0_color):
+def my_reward_function(action, game, p0_color):
     winning_color = game.winning_color()
     if p0_color == winning_color:
         return 100
@@ -86,7 +86,7 @@ def my_reward_function(game, p0_color):
 
 # 3-player catan on a "Mini" map (7 tiles) until 6 points.
 env = gymnasium.make(
-    "catanatron.gym/Catanatron-v0",
+    "catanatron/Catanatron-v0",
     config={
         "map_type": "MINI",
         "vps_to_win": 6,

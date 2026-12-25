@@ -1,4 +1,5 @@
 import os
+import re
 import tempfile
 
 from click.testing import CliRunner
@@ -12,6 +13,11 @@ def test_play():
     result = runner.invoke(simulate, ["--num=5", "--players=R,F,VP,W"])
     assert result.exit_code == 0
     assert "Game Summary" in result.output
+
+
+def test_help_only_mentions_real_options():
+    options = {option for param in simulate.params for option in param.opts}
+    assert set(re.findall(r"--[a-z-]+", simulate.help)) <= options
 
 
 def test_play_strong():

@@ -34,7 +34,7 @@ icon: square-terminal
 Many of the Bots are ready to be used from the CLI using the `--players` flag. Specify players by using `<id>:<param1>:<param2>:...` syntax. For example,
 
 * `G:10` is GreedyPlayoutsPlayer with rollouts = 10
-* `AB:3:True` is AlphaBetaPlayer with 3 ply look-ahead and prunning turned on
+* `AB:3:prunning=True` is AlphaBetaPlayer with 3 ply look-ahead and prunning turned on
 * ...
 
 For more information, use:
