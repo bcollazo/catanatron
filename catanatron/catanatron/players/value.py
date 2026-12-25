@@ -75,23 +75,32 @@ def base_fn(params=DEFAULT_WEIGHTS):
 
         hand_sample = resource_hand_features(game, p0_color)
         features = [f"P0_{resource}_IN_HAND" for resource in RESOURCES]
+        buildings = game.state.buildings_by_color[p0_color]
+        num_buildable_nodes = len(game.state.board.buildable_node_ids(p0_color))
         distance_to_city = (
             max(2 - hand_sample["P0_WHEAT_IN_HAND"], 0)
             + max(3 - hand_sample["P0_ORE_IN_HAND"], 0)
         ) / 5.0  # 0 means good. 1 means bad.
-        distance_to_settlement = (
-            max(1 - hand_sample["P0_WHEAT_IN_HAND"], 0)
-            + max(1 - hand_sample["P0_SHEEP_IN_HAND"], 0)
-            + max(1 - hand_sample["P0_BRICK_IN_HAND"], 0)
-            + max(1 - hand_sample["P0_WOOD_IN_HAND"], 0)
-        ) / 4.0  # 0 means good. 1 means bad.
+        if len(buildings[SETTLEMENT]) == 0:
+            distance_to_city = 1  # nothing to upgrade
+        missing_for_settlement = max(1 - hand_sample["P0_BRICK_IN_HAND"], 0) + max(
+            1 - hand_sample["P0_WOOD_IN_HAND"], 0
+        )
+        if num_buildable_nodes > 0:
+            missing_for_settlement += max(1 - hand_sample["P0_WHEAT_IN_HAND"], 0) + max(
+                1 - hand_sample["P0_SHEEP_IN_HAND"], 0
+            )
+        else:
+            missing_for_settlement += 2  # needs a road first
+        distance_to_settlement = missing_for_settlement / 4.0
+        if game.state.player_state[f"{key}_SETTLEMENTS_AVAILABLE"] == 0:
+            distance_to_settlement = 1
         hand_synergy = (2 - distance_to_city - distance_to_settlement) / 2
 
         num_in_hand = player_num_resource_cards(game.state, p0_color)
         discard_penalty = params["discard_penalty"] if num_in_hand > 7 else 0
 
         # blockability
-        buildings = game.state.buildings_by_color[p0_color]
         owned_nodes = buildings[SETTLEMENT] + buildings[CITY]
         owned_tiles = set()
         for n in owned_nodes:
@@ -99,7 +108,6 @@ def base_fn(params=DEFAULT_WEIGHTS):
         num_tiles = len(owned_tiles)
 
         # TODO: Simplify to linear(?)
-        num_buildable_nodes = len(game.state.board.buildable_node_ids(p0_color))
         longest_road_factor = (
             params["longest_road"] if num_buildable_nodes == 0 else 0.1
         )
