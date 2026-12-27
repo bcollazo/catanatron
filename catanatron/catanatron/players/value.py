@@ -81,7 +81,10 @@ def base_fn(params=DEFAULT_WEIGHTS):
             max(2 - hand_sample["P0_WHEAT_IN_HAND"], 0)
             + max(3 - hand_sample["P0_ORE_IN_HAND"], 0)
         ) / 5.0  # 0 means good. 1 means bad.
-        if len(buildings[SETTLEMENT]) == 0:
+        if (
+            not buildings[SETTLEMENT]
+            or not game.state.player_state[f"{key}_CITIES_AVAILABLE"]
+        ):
             distance_to_city = 1  # nothing to upgrade
         missing_for_settlement = max(1 - hand_sample["P0_BRICK_IN_HAND"], 0) + max(
             1 - hand_sample["P0_WOOD_IN_HAND"], 0
@@ -93,7 +96,10 @@ def base_fn(params=DEFAULT_WEIGHTS):
         else:
             missing_for_settlement += 2  # needs a road first
         distance_to_settlement = missing_for_settlement / 4.0
-        if game.state.player_state[f"{key}_SETTLEMENTS_AVAILABLE"] == 0:
+        if not game.state.player_state[f"{key}_SETTLEMENTS_AVAILABLE"] or (
+            not num_buildable_nodes
+            and not game.state.player_state[f"{key}_ROADS_AVAILABLE"]
+        ):
             distance_to_settlement = 1
         hand_synergy = (2 - distance_to_city - distance_to_settlement) / 2
 

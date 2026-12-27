@@ -57,3 +57,10 @@ def test_city_cards_without_a_settlement_to_upgrade(game):
     buildings = game.state.buildings_by_color[color]
     buildings[CITY], buildings[SETTLEMENT] = buildings[SETTLEMENT], []
     assert gain(game, ORE) == pytest.approx(0, abs=0.1)
+
+
+@pytest.mark.parametrize("piece,resource", [("CITIES", ORE), ("ROADS", WOOD)])
+def test_exhausted_pieces(game, piece, resource):
+    key = player_key(game.state, game.state.colors[0])
+    game.state.player_state[f"{key}_{piece}_AVAILABLE"] = 0
+    assert gain(game, resource) == pytest.approx(0, abs=0.1)
