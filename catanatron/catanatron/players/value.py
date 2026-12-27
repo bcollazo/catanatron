@@ -132,7 +132,7 @@ def base_fn(params=DEFAULT_WEIGHTS):
     return fn
 
 
-@functools.lru_cache(maxsize=1000)
+@functools.lru_cache(maxsize=8)
 def initial_resource_weights(catan_map):
     """How much a point of production is worth when choosing initial settlements.
 
