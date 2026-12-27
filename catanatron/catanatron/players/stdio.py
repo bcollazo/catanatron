@@ -18,6 +18,7 @@ import random
 import shlex
 import subprocess
 import threading
+import time
 from typing import Optional
 
 
@@ -84,6 +85,7 @@ class StdioPlayer(Player):
             raise ProtocolError(f"cannot run {' '.join(self.COMMAND)}: {error}")
 
         self._replies = queue.Queue()
+        self._late_replies = 0  # timed-out decisions still to be answered
         self._reader = threading.Thread(target=self._read_lines, daemon=True)
         self._reader.start()
 
@@ -116,12 +118,18 @@ class StdioPlayer(Player):
             raise ProtocolError(f"bot stopped listening: {error}")
 
     def _receive(self, timeout_ms):
-        try:
-            line = self._replies.get(timeout=timeout_ms / 1000)
-        except queue.Empty:
-            return None
-        if line is None:
-            raise ProtocolError("bot closed its output")
+        deadline = time.monotonic() + timeout_ms / 1000
+        while True:
+            try:
+                line = self._replies.get(timeout=max(0, deadline - time.monotonic()))
+            except queue.Empty:
+                self._late_replies += 1
+                return None
+            if line is None:
+                raise ProtocolError("bot closed its output")
+            if self._late_replies == 0:
+                break
+            self._late_replies -= 1  # answers a decision that already timed out
         try:
             return json.loads(line)
         except json.JSONDecodeError as error:

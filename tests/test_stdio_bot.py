@@ -48,6 +48,14 @@ BOTS = {
     if m["type"] == "decide":
         time.sleep(5)
 """,
+    "slow_once": HEADER.replace("import json", "decisions = 0\nimport json")
+    + """
+    if m["type"] == "decide":
+        decisions += 1
+        if decisions == 2:
+            time.sleep(1.2)
+        reply({"action": m["playable_actions"][-1]})
+""",
     "illegal": HEADER
     + """
     if m["type"] == "decide":
@@ -139,6 +147,24 @@ def test_a_broken_bot_does_not_end_the_run(bot_class, which):
     game = Game([bot, RandomPlayer(Color.BLUE)])
     random.seed(4)
     assert game.play() in (Color.RED, Color.BLUE, None)
+
+
+def test_a_late_answer_costs_only_that_decision(bot_class):
+    """The late answer must not be read as the answer to the next decision."""
+    bot = bot_class("slow_once")(Color.RED, build_params_timeout(1000))
+    game = Game([bot, RandomPlayer(Color.BLUE)], seed=4)
+    followed = []
+    while len(followed) < 10:
+        asked = game.state.current_color() == Color.RED
+        asked = asked and len(game.playable_actions) > 1
+        answer = game.playable_actions[-1]
+        record = game.play_tick()
+        if asked:
+            followed.append(record.action.action_type == answer.action_type)
+    assert all(followed[2:])
+    assert bot._failures == 0
+    assert not bot._given_up
+    bot.close()
 
 
 @pytest.mark.parametrize("which", ["slow", "illegal", "garbage", "dies"])
